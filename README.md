@@ -1,150 +1,76 @@
-\# DataCo Supply Chain Analytics
+# DataCo Supply Chain Analytics
 
+**Individual Assignment – Data Analytics for Managers Using Python**
 
+## 1. Project Overview
+This project analyses the DataCo Supply Chain dataset using Python and SQL. The objective is to understand sales performance, shipping patterns, regional differences and delivery performance.
 
-\*\*Individual Assignment – Data Analytics for Managers Using Python\*\*
-
-
-
-\## 1. Project Overview
-
-This project analyses the DataCo Supply Chain dataset using Python and SQL. The objective is to understand sales performance, shipping patterns, regional differences and delivery performance through data analytics.
-
-
-
-\## 2. Business Problem
-
+## 2. Business Problem
 Supply chain businesses face challenges related to delivery delays, shipping efficiency, sales performance and regional operations.
 
-
-
-This project uses data analytics to identify important patterns and provide useful insights for better business decision-making.
-
-
-
-\## 3. Key Business Questions
-
-\- Which factors are associated with sales performance?
-
-\- How do shipping modes affect delivery performance?
-
-\- Which regions show differences in delivery performance?
-
-\- How can regression analysis help understand supply chain outcomes?
-
-
-
-\## 4. Dataset
-
-\*\*Dataset:\*\* DataCo Supply Chain Dataset
-
-
-
-The dataset includes numerical and categorical variables related to:
-
-\- Sales and profit
-
-\- Order information
-
-\- Product categories
-
-\- Customer segments
-
-\- Shipping modes
-
-\- Delivery performance
-
-\- Geographic regions
-
-
-
-\## 5. Tools and Technologies
-
-\- Python
-
-\- Google Colab
-
-\- Pandas and NumPy
-
-\- Matplotlib and Seaborn
-
-\- Statsmodels and Scikit-learn
-
-\- SQL and SQLite
-
-\- GitHub
-
-\- Kaggle
-
-
-
-\## 6. Python Analysis
-
-The Python analysis includes:
-
-\- Data cleaning and preprocessing
-
-\- Descriptive statistics
-
-\- Exploratory Data Analysis (EDA)
-
-\- Data visualisation
-
-\- Correlation analysis
-
-\- Multiple Linear Regression without interaction
-
-\- Multiple Linear Regression with interaction
-
-\- Model comparison and interpretation
-
-
-
-\## 7. SQL Analysis
-
-SQL is used for:
-
-\- Data extraction and filtering
-
-\- Sorting and grouping
-
-\- Aggregate functions
-
-\- Handling missing values
-
-\- CASE WHEN and other SQL functions
-
-\- INNER JOIN and LEFT JOIN
-
-\- Regional and shipping performance analysis
-
-
-
-\## 8. Repository Structure
-
-\- `DataCo\_Supply\_Chain\_SQL\_Python\_Assignment.ipynb` – Python and SQL analysis notebook
-
-\- `DataCo\_Supply\_Chain\_Analysis.sql` – SQL queries
-
-\- `DataCo\_Cleaned\_Data.csv` – Cleaned dataset
-
-
-
-\## 9. Expected Business Value
-
-The analysis aims to help managers understand supply chain performance, identify operational patterns and make more informed decisions regarding sales and delivery operations.
-
-
-
-\## 10. Conclusion
-
-This project demonstrates how Python and SQL can be used together to analyse real-world supply chain data and support data-driven business decisions.
-
-
-
-\---
-
-
-
-\*\*Academic Project | FIIB | PGDM\*\*s
-
+This project uses data analytics to identify patterns and support better business decision-making.
+
+## 3. Key Business Questions
+- Which factors are associated with actual shipping days?
+- How do shipping modes relate to delivery performance?
+- Which regions show differences in delivery performance?
+- Can regression analysis help explain supply chain outcomes?
+
+## 4. Dataset
+**Dataset:** DataCo Supply Chain Dataset  
+**Cleaned file:** DataCo_Cleaned_Data.csv  
+**Records:** 155,997  
+**Columns:** 45
+
+The dataset contains sales, order, product, customer, shipping and delivery information.
+
+## 5. Tools and Technologies
+- Python and Google Colab
+- Pandas and NumPy
+- Matplotlib and Seaborn
+- Statsmodels
+- SQL and SQLite
+- GitHub
+- Kaggle
+
+## 6. Python Analysis
+- Data cleaning and preprocessing
+- Descriptive statistics
+- Exploratory Data Analysis (EDA)
+- Data visualisation
+- Correlation heatmap
+- Multiple Linear Regression without interaction
+- Multiple Linear Regression with interaction
+- Model comparison and residual analysis
+
+## 7. SQL Analysis
+- Data extraction and filtering
+- Sorting and grouping
+- Aggregate functions
+- Handling missing values
+- SQL functions and CASE WHEN
+- INNER JOIN and LEFT JOIN
+- Supply chain performance analysis
+
+## 8. Business Recommendations
+- Monitor shipping performance across different shipping modes.
+- Investigate regional delivery inefficiencies.
+- Use the simpler regression model where interaction terms do not provide significant improvement.
+
+## 9. Kaggle Notebook
+
+**DataCo Supply Chain Analytics – Python EDA and Regression**
+
+[View my public Kaggle notebook](https://www.kaggle.com/code/tamannajoshi997/dataco-supply-chain-analytics-python-eda-and-reg)
+
+## 10. Repository Files
+- `DataCo_Supply_Chain_SQL_Python_Assignment.ipynb` – Python and SQL analysis
+- `DataCo_Supply_Chain_Analysis.sql` – SQL queries
+- `DataCo_Cleaned_Data.csv` – Cleaned dataset
+
+## 11. Conclusion
+This project demonstrates how Python and SQL can be used together to analyse supply chain data, understand business patterns and support data-driven decisions.
+
+---
+
+**Academic Project | FIIB | PGDM**
