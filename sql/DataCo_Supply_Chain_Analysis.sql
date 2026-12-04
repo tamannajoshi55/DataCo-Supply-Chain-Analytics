@@ -1,18 +1,14 @@
 
 -- DataCo Supply Chain Analytics
--- Individual Python and SQL Assignment
+-- Individual Assignment: Python and SQL
 -- Database: SQLite
 
 PRAGMA foreign_keys = ON;
 
--- TABLE STRUCTURE
+-- DATABASE TABLE SCHEMA
 
 
-
-
-
-
-CREATE TABLE IF NOT EXISTS customers (
+CREATE TABLE customers (
     customer_id INTEGER PRIMARY KEY,
     customer_segment TEXT,
     customer_city TEXT,
@@ -20,15 +16,15 @@ CREATE TABLE IF NOT EXISTS customers (
     customer_state TEXT
 );
 
-CREATE TABLE IF NOT EXISTS products (
+CREATE TABLE products (
     product_id INTEGER PRIMARY KEY,
     product_name TEXT,
     category_name TEXT,
-    product_price REAL CHECK (product_price IS NULL OR product_price > 0),
+    product_price REAL,
     product_status INTEGER
 );
 
-CREATE TABLE IF NOT EXISTS orders (
+CREATE TABLE orders (
     order_id INTEGER PRIMARY KEY,
     customer_id INTEGER,
     order_date TEXT,
@@ -42,15 +38,16 @@ CREATE TABLE IF NOT EXISTS orders (
     actual_shipping_days REAL,
     scheduled_shipping_days REAL,
     late_delivery_risk INTEGER,
-    FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+    FOREIGN KEY (customer_id)
+        REFERENCES customers(customer_id)
 );
 
-CREATE TABLE IF NOT EXISTS order_items (
+CREATE TABLE order_items (
     order_item_id INTEGER PRIMARY KEY,
     order_id INTEGER NOT NULL,
     product_id INTEGER,
     sales REAL,
-    quantity INTEGER CHECK (quantity IS NULL OR quantity > 0),
+    quantity INTEGER,
     discount_amount REAL,
     discount_rate REAL,
     profit_per_order REAL,
@@ -61,202 +58,316 @@ CREATE TABLE IF NOT EXISTS order_items (
 );
 
 
--- QUERY 1: Top 10 highest sales transactions
+
+
+-- ==========================================
+-- QUERY 1
+-- ==========================================
 
 SELECT
+    o.order_id,
     oi.order_item_id,
     oi.sales,
     o.order_region,
     p.category_name,
-    o.shipping_mode
-FROM order_items AS oi
-INNER JOIN orders AS o ON oi.order_id = o.order_id
-INNER JOIN products AS p ON oi.product_id = p.product_id
+    o.shipping_mode,
+    o.delivery_status
+FROM order_items oi
+INNER JOIN orders o
+    ON oi.order_id = o.order_id
+LEFT JOIN products p
+    ON oi.product_id = p.product_id
 ORDER BY oi.sales DESC
 LIMIT 10;
-;
 
 
--- QUERY 2: Filter sales using WHERE operators
+-- ==========================================
+-- QUERY 2
+-- ==========================================
 
 SELECT
-    oi.order_item_id,
+    o.order_id,
     oi.sales,
     o.order_region,
     o.shipping_mode,
-    p.category_name
-FROM order_items AS oi
-INNER JOIN orders AS o ON oi.order_id = o.order_id
-INNER JOIN products AS p ON oi.product_id = p.product_id
-WHERE oi.sales BETWEEN 100 AND 500
-  AND o.shipping_mode IN ('First Class', 'Standard Class')
-  AND (
-      o.order_region LIKE '%Asia%'
-      OR o.order_region LIKE '%Europe%'
-  )
-ORDER BY oi.sales DESC
-LIMIT 25;
-;
+    o.delivery_status
+FROM orders o
+INNER JOIN order_items oi
+    ON o.order_id = oi.order_id
+WHERE oi.sales BETWEEN 500 AND 2000
+AND o.shipping_mode IN ('First Class', 'Standard Class')
+AND (
+    o.delivery_status LIKE '%Late%'
+    OR o.order_region LIKE 'North%'
+)
+ORDER BY oi.sales DESC;
 
 
--- QUERY 3: Missing values using IS NULL and COALESCE
+-- ==========================================
+-- QUERY 3
+-- ==========================================
 
 SELECT
-    customer_id,
-    COALESCE(customer_city, 'Unknown city') AS customer_city,
-    COALESCE(customer_country, 'Unknown country') AS customer_country,
-    COALESCE(customer_state, 'Unknown state') AS customer_state
+    COUNT(*) AS total_customers,
+    SUM(
+        CASE WHEN customer_state IS NULL
+        THEN 1 ELSE 0 END
+    ) AS missing_state_records,
+    COALESCE(
+        GROUP_CONCAT(
+            CASE WHEN customer_state IS NULL
+            THEN customer_id END
+        ),
+        'No missing customer IDs'
+    ) AS example_missing_customer_ids
 FROM customers
-WHERE customer_city IS NULL
-   OR customer_country IS NULL
-   OR customer_state IS NULL
-LIMIT 25;
-;
+WHERE customer_state IS NULL
+   OR customer_state IS NOT NULL;
 
 
--- QUERY 4: SQL functions and CASE WHEN
-
-SELECT
-    strftime('%Y-%m', o.order_date) AS order_month,
-    CASE
-        WHEN oi.sales < 100 THEN 'Below 100'
-        WHEN oi.sales < 300 THEN '100 to 299.99'
-        ELSE '300 and above'
-    END AS sales_band,
-    UPPER(o.market) AS market_name_upper,
-    COUNT(*) AS transaction_count,
-    ROUND(AVG(oi.sales), 2) AS average_sales
-FROM order_items AS oi
-INNER JOIN orders AS o ON oi.order_id = o.order_id
-GROUP BY order_month, sales_band, market_name_upper
-ORDER BY order_month, sales_band
-LIMIT 30;
-;
-
-
--- QUERY 5: Sales aggregation
-
-SELECT
-    COUNT(*) AS transaction_rows,
-    ROUND(SUM(sales), 2) AS total_sales,
-    ROUND(AVG(sales), 2) AS average_sales,
-    ROUND(MIN(sales), 2) AS minimum_sales,
-    ROUND(MAX(sales), 2) AS maximum_sales
-FROM order_items;
-;
-
-
--- QUERY 6: GROUP BY and HAVING
-
-SELECT
-    p.category_name,
-    COUNT(*) AS transaction_count,
-    ROUND(SUM(oi.sales), 2) AS total_sales,
-    ROUND(AVG(oi.sales), 2) AS average_sales
-FROM order_items AS oi
-INNER JOIN products AS p ON oi.product_id = p.product_id
-GROUP BY p.category_name
-HAVING COUNT(*) >= 100
-ORDER BY total_sales DESC;
-;
-
-
--- QUERY 7: INNER JOIN delivery analysis
+-- ==========================================
+-- QUERY 4
+-- ==========================================
 
 SELECT
     o.shipping_mode,
-    COUNT(*) AS transaction_count,
-    ROUND(AVG(o.actual_shipping_days), 2) AS average_actual_days,
-    ROUND(AVG(o.scheduled_shipping_days), 2) AS average_scheduled_days,
-    ROUND(AVG(o.late_delivery_risk) * 100, 2) AS late_risk_percent
-FROM order_items AS oi
-INNER JOIN orders AS o ON oi.order_id = o.order_id
+    COUNT(DISTINCT o.order_id) AS total_orders,
+    ROUND(AVG(oi.sales), 2) AS average_sales,
+    ROUND(AVG(o.actual_shipping_days), 2)
+        AS average_shipping_days,
+
+    CASE
+        WHEN AVG(o.actual_shipping_days) <= 2
+            THEN 'Fast Delivery'
+        WHEN AVG(o.actual_shipping_days) <= 4
+            THEN 'Moderate Delivery'
+        ELSE 'Slow Delivery'
+    END AS delivery_performance
+
+FROM orders o
+
+INNER JOIN order_items oi
+    ON o.order_id = oi.order_id
+
 GROUP BY o.shipping_mode
-ORDER BY average_actual_days DESC;
-;
+ORDER BY average_shipping_days ASC;
 
 
--- QUERY 8: LEFT JOIN customer analysis
+-- ==========================================
+-- QUERY 5
+-- ==========================================
+
+SELECT
+    p.category_name,
+    COUNT(oi.order_item_id) AS total_transactions,
+    ROUND(SUM(oi.sales), 2) AS total_sales,
+    ROUND(AVG(oi.sales), 2) AS average_sales,
+    ROUND(MIN(oi.sales), 2) AS minimum_sales,
+    ROUND(MAX(oi.sales), 2) AS maximum_sales
+FROM order_items oi
+INNER JOIN products p
+    ON oi.product_id = p.product_id
+GROUP BY p.category_name
+ORDER BY total_sales DESC;
+
+
+-- ==========================================
+-- QUERY 6
+-- ==========================================
+
+SELECT
+    p.category_name,
+    COUNT(oi.order_item_id) AS total_transactions,
+    ROUND(SUM(oi.sales), 2) AS total_sales
+FROM order_items oi
+INNER JOIN products p
+    ON oi.product_id = p.product_id
+GROUP BY p.category_name
+HAVING SUM(oi.sales) > (
+    SELECT AVG(category_sales)
+    FROM (
+        SELECT SUM(oi2.sales) AS category_sales
+        FROM order_items oi2
+        INNER JOIN products p2
+            ON oi2.product_id = p2.product_id
+        GROUP BY p2.category_name
+    )
+)
+ORDER BY total_sales DESC;
+
+
+-- ==========================================
+-- QUERY 7
+-- ==========================================
+
+SELECT
+    o.order_id,
+    c.customer_city,
+    c.customer_segment,
+    p.category_name,
+    o.shipping_mode,
+    oi.sales,
+    o.delivery_status
+FROM orders o
+
+INNER JOIN customers c
+    ON o.customer_id = c.customer_id
+
+INNER JOIN order_items oi
+    ON o.order_id = oi.order_id
+
+INNER JOIN products p
+    ON oi.product_id = p.product_id
+
+ORDER BY oi.sales DESC
+LIMIT 20;
+
+
+-- ==========================================
+-- QUERY 8
+-- ==========================================
 
 SELECT
     c.customer_id,
+    c.customer_city,
     c.customer_segment,
-    c.customer_country,
-    COUNT(o.order_id) AS number_of_orders
-FROM customers AS c
-LEFT JOIN orders AS o ON c.customer_id = o.customer_id
-GROUP BY c.customer_id, c.customer_segment, c.customer_country
-ORDER BY number_of_orders ASC, c.customer_id
-LIMIT 25;
-;
+    COUNT(DISTINCT o.order_id) AS total_orders,
+    ROUND(COALESCE(SUM(oi.sales), 0), 2) AS total_sales
+
+FROM customers c
+
+LEFT JOIN orders o
+    ON c.customer_id = o.customer_id
+
+LEFT JOIN order_items oi
+    ON o.order_id = oi.order_id
+
+GROUP BY
+    c.customer_id,
+    c.customer_city,
+    c.customer_segment
+
+ORDER BY total_orders ASC
+LIMIT 20;
 
 
--- QUERY 9: Regional delivery delay
-
-SELECT
-    o.order_region,
-    COUNT(*) AS transaction_count,
-    ROUND(AVG(o.actual_shipping_days), 2) AS average_actual_days,
-    ROUND(AVG(o.scheduled_shipping_days), 2) AS average_scheduled_days,
-    ROUND(AVG(o.actual_shipping_days - o.scheduled_shipping_days), 2) AS average_delay_days,
-    ROUND(AVG(o.late_delivery_risk) * 100, 2) AS late_risk_percent
-FROM order_items AS oi
-INNER JOIN orders AS o ON oi.order_id = o.order_id
-GROUP BY o.order_region
-ORDER BY average_delay_days DESC
-LIMIT 15;
-;
-
-
--- QUERY 10: Discount and profitability analysis
+-- ==========================================
+-- QUERY 9
+-- ==========================================
 
 SELECT
+    order_region,
+    COUNT(*) AS total_orders,
+
+    SUM(
+        CASE WHEN delivery_status = 'Late delivery'
+        THEN 1 ELSE 0 END
+    ) AS late_orders,
+
+    ROUND(
+        100.0 * SUM(
+            CASE WHEN delivery_status = 'Late delivery'
+            THEN 1 ELSE 0 END
+        ) / COUNT(*), 2
+    ) AS late_delivery_percentage,
+
+    ROUND(AVG(actual_shipping_days), 2)
+        AS average_shipping_days
+
+FROM orders
+
+GROUP BY order_region
+ORDER BY late_delivery_percentage DESC;
+
+
+-- ==========================================
+-- QUERY 10
+-- ==========================================
+
+SELECT
+    p.category_name,
+
+    COUNT(oi.order_item_id) AS total_transactions,
+
+    ROUND(AVG(oi.discount_rate), 4)
+        AS average_discount_rate,
+
+    ROUND(SUM(oi.sales), 2)
+        AS total_sales,
+
+    ROUND(AVG(oi.profit_per_order), 2)
+        AS average_profit,
+
+    ROUND(AVG(oi.profit_ratio), 4)
+        AS average_profit_ratio,
+
     CASE
-        WHEN discount_rate < 0.05 THEN 'Below 5%'
-        WHEN discount_rate < 0.10 THEN '5% to below 10%'
-        WHEN discount_rate < 0.20 THEN '10% to below 20%'
-        WHEN discount_rate < 0.30 THEN '20% to below 30%'
-        ELSE '30% and above'
-    END AS discount_band,
-    COUNT(*) AS transaction_count,
-    ROUND(AVG(discount_amount), 2) AS average_discount_amount,
-    ROUND(AVG(sales), 2) AS average_sales,
-    ROUND(AVG(profit_per_order), 2) AS average_profit
-FROM order_items
-GROUP BY discount_band
-ORDER BY MIN(discount_rate);
-;
+        WHEN AVG(oi.profit_per_order) > 0
+            THEN 'Positive Average Profit'
+        WHEN AVG(oi.profit_per_order) < 0
+            THEN 'Negative Average Profit'
+        ELSE 'Zero Average Profit'
+    END AS profitability_status
+
+FROM order_items oi
+
+INNER JOIN products p
+    ON oi.product_id = p.product_id
+
+GROUP BY p.category_name
+ORDER BY total_sales DESC;
 
 
--- QUERY 11: Monthly sales and delivery summary
+-- ==========================================
+-- QUERY 11
+-- ==========================================
 
 SELECT
-    strftime('%Y-%m', order_date) AS order_month,
-    COUNT(*) AS order_item_rows,
-    COUNT(DISTINCT o.order_id) AS distinct_orders,
-    ROUND(SUM(sales), 2) AS total_sales,
-    ROUND(AVG(actual_shipping_days), 2) AS average_actual_shipping_days
-FROM order_items AS oi
-INNER JOIN orders AS o ON oi.order_id = o.order_id
-GROUP BY order_month
-ORDER BY order_month;
-;
+    strftime('%Y-%m', o.order_date) AS sales_month,
+    COUNT(DISTINCT o.order_id) AS total_orders,
+    ROUND(SUM(oi.sales), 2) AS total_sales,
+    ROUND(AVG(oi.sales), 2) AS average_sales,
+    ROUND(AVG(o.actual_shipping_days), 2)
+        AS average_shipping_days
+
+FROM orders o
+
+INNER JOIN order_items oi
+    ON o.order_id = oi.order_id
+
+WHERE o.order_date IS NOT NULL
+
+GROUP BY strftime('%Y-%m', o.order_date)
+
+ORDER BY sales_month;
 
 
--- QUERY 12: Customer segment and product analysis
+-- ==========================================
+-- QUERY 12
+-- ==========================================
 
 SELECT
     c.customer_segment,
     p.category_name,
-    COUNT(*) AS transaction_count,
+    COUNT(DISTINCT o.order_id) AS total_orders,
+    COUNT(oi.order_item_id) AS total_transactions,
     ROUND(SUM(oi.sales), 2) AS total_sales,
-    ROUND(AVG(oi.profit_per_order), 2) AS average_profit
-FROM order_items AS oi
-INNER JOIN orders AS o ON oi.order_id = o.order_id
-INNER JOIN customers AS c ON o.customer_id = c.customer_id
-INNER JOIN products AS p ON oi.product_id = p.product_id
-GROUP BY c.customer_segment, p.category_name
-ORDER BY total_sales DESC
-LIMIT 20;
-;
+    ROUND(AVG(oi.sales), 2) AS average_sales
+
+FROM customers c
+
+INNER JOIN orders o
+    ON c.customer_id = o.customer_id
+
+INNER JOIN order_items oi
+    ON o.order_id = oi.order_id
+
+INNER JOIN products p
+    ON oi.product_id = p.product_id
+
+GROUP BY
+    c.customer_segment,
+    p.category_name
+
+ORDER BY total_sales DESC;
 
